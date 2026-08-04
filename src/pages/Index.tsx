@@ -7,12 +7,17 @@ import { useToast } from "@/hooks/use-toast";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 
 // ===================================================================
-// API GATEWAY CONFIGURATION
+// API GATEWAY CONFIGURATION — Portage Pharmacy.
+// Each endpoint lives on its own dedicated Gateway (not one shared
+// base URL like Safety Drugs' setup), since these were provisioned
+// independently as part of the parallel pipeline.
 // ===================================================================
-const API_BASE_URL = "https://0nr1n0bwvc.execute-api.ca-central-1.amazonaws.com";
-const PHARMACY_ID  = "PHARMACY_001";
-const POLL_INTERVAL_MS = 10000;
-const PAGE_SIZE = 100;
+const GET_REFILLS_URL    = "https://j4mctmat6f.execute-api.ca-central-1.amazonaws.com/get-refills";
+const UPDATE_STATUS_URL  = "https://mc8zcwwdsg.execute-api.ca-central-1.amazonaws.com/update-status";
+const UPDATE_NOTE_URL    = "https://zvcuyqf7vd.execute-api.ca-central-1.amazonaws.com/update-note";
+const PHARMACY_ID        = "PHARMACY_002";
+const POLL_INTERVAL_MS   = 10000;
+const PAGE_SIZE          = 100;
 
 const Index = () => {
   const [records,     setRecords]     = useState<RefillRecord[]>([]);
@@ -23,7 +28,7 @@ const Index = () => {
   const fetchRecords = useCallback(async () => {
     try {
       const response = await fetch(
-        `${API_BASE_URL}/refills?pharmacyId=${PHARMACY_ID}`
+        `${GET_REFILLS_URL}?pharmacyId=${PHARMACY_ID}`
       );
       if (!response.ok) { console.error("Failed to fetch:", response.status); return; }
 
@@ -66,7 +71,7 @@ const Index = () => {
       return;
     }
     try {
-      const response = await fetch(`${API_BASE_URL}/refills/status`, {
+      const response = await fetch(UPDATE_STATUS_URL, {
         method:  "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -101,7 +106,7 @@ const Index = () => {
       return;
     }
     try {
-      const response = await fetch(`${API_BASE_URL}/refills/note`, {
+      const response = await fetch(UPDATE_NOTE_URL, {
         method:  "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -197,7 +202,7 @@ const Index = () => {
         </div>
       </main>
       <footer className="border-t border-border px-6 py-3 text-center text-xs text-muted-foreground">
-        PharmaPilot · Medigroup Refill Dashboard · {new Date().getFullYear()}
+        PharmaPilot · Medigroup Refill Dashboard · Portage · {new Date().getFullYear()}
       </footer>
     </div>
   );

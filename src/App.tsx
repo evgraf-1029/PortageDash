@@ -1,6 +1,7 @@
-// PharmaPilot v1.1 - Cognito Auth
+// PortageDash — standalone dashboard for Portage Pharmacy
+// Forked from pharmapilot-refill-deploy (Safety Drugs); no shared code path.
 import { useState, useEffect } from "react";
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { QueryClientProvider, QueryClient } from "@tanstack/react-query";
 import { BrowserRouter, Route, Routes, Navigate } from "react-router-dom";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { Toaster } from "@/components/ui/toaster";
@@ -54,9 +55,8 @@ const AuthGate = () => {
 
   return (
     <Routes>
-      <Route path="/" element={<Navigate to="/safetydrugs" replace />} />
-      <Route path="/safetydrugs" element={<Index />} />
-      <Route path="/safetydrugs/callbacks" element={<CallBackDash />} />
+      <Route path="/" element={<Index />} />
+      <Route path="/callbacks" element={<CallBackDash />} />
       <Route path="*" element={<NotFound />} />
     </Routes>
   );
@@ -67,7 +67,7 @@ const App = () => (
     <TooltipProvider>
       <Toaster />
       <Sonner />
-      <BrowserRouter>
+      <BrowserRouter basename="/portage">
         <AuthGate />
       </BrowserRouter>
     </TooltipProvider>
