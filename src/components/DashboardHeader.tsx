@@ -1,15 +1,14 @@
+import { useState } from "react";
 import { signOut } from "aws-amplify/auth";
 import { useToast } from "@/hooks/use-toast";
-import { LogOut, RefreshCw, Pill } from "lucide-react";
+import { LogOut, RefreshCw, Download, Pill } from "lucide-react";
 import pharmaPilotLogo from "@/assets/pharma-pilot-logo-clean.png";
 
-// Note: Call Log Download is intentionally omitted here — it depends
-// on a MaverickConversationParserLambda-equivalent pipeline that does
-// not exist for Portage yet. Add it back once that backend exists,
-// pointed at a Portage-specific endpoint (never Safety Drugs').
+const CALL_LOG_API_URL = "https://fpxix2fuoj.execute-api.ca-central-1.amazonaws.com/logs";
 
 const DashboardHeader = () => {
   const { toast } = useToast();
+  const [downloading, setDownloading] = useState(false);
 
   const handleLogout = async () => {
     try {
@@ -22,6 +21,46 @@ const DashboardHeader = () => {
         description: "Failed to log out. Please try again.",
         variant: "destructive",
       });
+    }
+  };
+
+  const handleCallLogDownload = async () => {
+    setDownloading(true);
+    toast({
+      title: "Generating report...",
+      description: "Analyzing call logs with AI. This may take up to a minute.",
+    });
+
+    try {
+      const response = await fetch(CALL_LOG_API_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({}),
+      });
+
+      if (!response.ok) throw new Error(`HTTP error: ${response.status}`);
+
+      const data = await response.json();
+      const body = typeof data.body === 'string' ? JSON.parse(data.body) : data;
+      const downloadUrl = body.download_url || data.download_url;
+
+      if (!downloadUrl) throw new Error('No download URL returned from server');
+
+      window.open(downloadUrl, '_blank');
+      toast({
+        title: "Report ready!",
+        description: `${body.total_rows || ''} call records exported. Download starting...`,
+      });
+
+    } catch (err) {
+      console.error("Download error:", err);
+      toast({
+        title: "Error",
+        description: "Failed to generate call log report. Please try again.",
+        variant: "destructive",
+      });
+    } finally {
+      setDownloading(false);
     }
   };
 
@@ -55,6 +94,18 @@ const DashboardHeader = () => {
 
         {/* Right: Actions */}
         <div className="flex items-center gap-2">
+          <button
+            onClick={handleCallLogDownload}
+            disabled={downloading}
+            className="flex items-center gap-1.5 px-3 py-1.5 text-sm rounded-lg border border-border
+                       hover:bg-muted transition-colors text-muted-foreground hover:text-foreground
+                       disabled:opacity-50 disabled:cursor-not-allowed"
+            title="Generate and download call log report as Excel"
+          >
+            <Download size={14} />
+            {downloading ? "Generating..." : "Call Log Download"}
+          </button>
+
           <button
             onClick={() => window.location.reload()}
             className="flex items-center gap-1.5 px-3 py-1.5 text-sm rounded-lg border border-border
